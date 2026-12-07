@@ -33,6 +33,5 @@ npm run dev
 
 Abrir en `http://localhost:3000`.
 
-## Estado actual
-- Estructura rediseñada para mostrar narrativa profesional y casos de estudio reales.
-- Pendiente dejar un deploy público final del portafolio sin protección de Vercel.
+## Deploy
+Publicado en Vercel: [mi-portafolio-navy-six.vercel.app](https://mi-portafolio-navy-six.vercel.app)
