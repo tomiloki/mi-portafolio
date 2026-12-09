@@ -524,8 +524,7 @@ p {
   scrollbar-width: none;
 }
 
-.lightbox-tabs button,
-.lightbox-close {
+.lightbox-tabs button {
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -549,41 +548,86 @@ p {
   background: var(--accent-soft);
 }
 
-.lightbox-close {
+.lightbox-actions {
   position: absolute;
   top: 50%;
   right: 0;
+  display: flex;
+  gap: 0.4rem;
+  transform: translateY(-50%);
+}
+
+.lightbox-icon {
   display: grid;
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
+  border: 0;
   border-radius: var(--r-full);
   background: var(--surface);
-  transform: translateY(-50%);
+  color: var(--muted);
+  cursor: pointer;
 }
 
-.lightbox-close:hover {
+.lightbox-icon:hover,
+.lightbox-icon[aria-pressed="true"] {
   color: var(--text);
 }
 
-.lightbox-close svg {
+.lightbox-icon[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.lightbox-icon svg {
   width: 1.2rem;
   height: 1.2rem;
+}
+
+/* Girar solo tiene sentido en pantallas angostas. */
+.lightbox-rotate {
+  display: none;
 }
 
 .lightbox-stage {
   position: relative;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  place-items: center;
   min-width: 0;
   min-height: 0;
+}
+
+/* Fila de capturas con desplazamiento horizontal; el snap obligatorio deja
+   siempre una captura centrada al soltar el dedo. */
+.lightbox-track {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.lightbox-track::-webkit-scrollbar {
+  display: none;
+}
+
+.lightbox-slide {
+  position: relative;
+  display: grid;
+  flex: 0 0 100%;
+  place-items: center;
+  overflow: hidden;
   container-type: size;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
 }
 
 /* El ancho sale del espacio disponible y no del tamaño natural del archivo:
    en pantallas de alta densidad el tamaño natural queda muy chico. */
-.lightbox-stage img {
+.lightbox-slide img {
   width: min(100cqw - 7rem, 88cqh * var(--shot-ratio), 72rem);
   height: auto;
   border-radius: var(--r-2);
@@ -697,27 +741,44 @@ p {
     gap: 1.5rem;
   }
 
+  .lightbox {
+    padding: 1rem 0.5rem;
+  }
+
   .lightbox-bar {
-    padding: 0 2.9rem 0 0;
+    padding: 0 5.8rem 0 0;
     justify-content: flex-start;
   }
 
-  /* En móvil la captura usa todo el ancho y las flechas van sobre sus bordes. */
-  .lightbox-stage img {
+  .lightbox-rotate {
+    display: grid;
+  }
+
+  /* En móvil la captura usa todo el ancho y se pasa deslizando, sin flechas. */
+  .lightbox-slide img {
     width: min(100cqw, 88cqh * var(--shot-ratio));
   }
 
   .lightbox-arrow {
-    width: 2.25rem;
-    height: 2.25rem;
+    display: none;
   }
 
-  .lightbox-arrow--prev {
-    left: 0.35rem;
+  /* Girada, la captura se acuesta y ocupa el alto de la pantalla, como al girar el teléfono. */
+  .is-rotated .lightbox-slide img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(100cqh, 100cqw * var(--shot-ratio));
+    max-width: none;
+    transform: translate(-50%, -50%) rotate(90deg);
   }
 
-  .lightbox-arrow--next {
-    right: 0.35rem;
+  .is-rotated .lightbox-track {
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-snap-type: y mandatory;
   }
 
   .about-photo {
@@ -730,17 +791,37 @@ p {
   }
 }
 
+/* En celulares el menú se escala con el ancho de la pantalla para que siempre quepa
+   completo, también con el texto agrandado en el teléfono. */
 @media (max-width: 480px) {
+  .site-nav {
+    padding: 0 0.5rem;
+  }
+
   .site-nav nav {
-    font-size: 0.82rem;
+    gap: 0;
+    padding: 0.25em;
+    font-size: min(0.85rem, 3.4vw);
   }
 
   .site-nav nav > a {
-    padding: 0.4rem 0.5rem;
+    padding: 0.45em 0.6em;
   }
 
   .nav-divider {
-    margin: 0 0.1rem;
+    height: 1.3em;
+    margin: 0 0.15em;
+  }
+
+  .theme-toggle {
+    width: 2.3em;
+    height: 2.3em;
+    font-size: inherit;
+  }
+
+  .theme-toggle svg {
+    width: 1.25em;
+    height: 1.25em;
   }
 }
 
