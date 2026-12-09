@@ -1,83 +1,112 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Monitor, Moon, Sun } from "lucide-react";
 
-const NAV_ITEMS = [
-  { href: "#sobre-mi", label: "Sobre mí" },
-  { href: "#proyectos", label: "Proyectos" },
-  { href: "#experiencia", label: "Experiencia" },
-  { href: "#contacto", label: "Contacto" },
+const SECTIONS = [
+  { id: "experiencia", label: "Experiencia" },
+  { id: "proyectos", label: "Proyectos" },
+  { id: "sobre-mi", label: "Sobre mí" },
 ];
 
-export default function Navbar() {
-  const [hidden, setHidden] = useState(false);
-  const lastScrollY = useRef(0);
+type ThemeChoice = "light" | "dark" | "system";
+
+const THEME_ORDER: ThemeChoice[] = ["light", "dark", "system"];
+const THEME_LABEL: Record<ThemeChoice, string> = {
+  light: "Tema claro",
+  dark: "Tema oscuro",
+  system: "Tema del sistema",
+};
+
+function applyTheme(choice: ThemeChoice) {
+  const dark =
+    choice === "dark" || (choice === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+}
+
+function subscribeTheme(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener("themechange", onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener("themechange", onChange);
+  };
+}
+
+function readTheme(): ThemeChoice {
+  const saved = localStorage.getItem("theme");
+  return saved === "light" || saved === "dark" ? saved : "system";
+}
+
+function ThemeToggle() {
+  const choice = useSyncExternalStore(subscribeTheme, readTheme, () => "system" as ThemeChoice);
 
   useEffect(() => {
-    lastScrollY.current = window.scrollY;
+    if (choice !== "system") return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => applyTheme("system");
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, [choice]);
 
-    const handleScroll = () => {
-      const y = window.scrollY;
+  const next = THEME_ORDER[(THEME_ORDER.indexOf(choice) + 1) % THEME_ORDER.length];
+  const Icon = choice === "light" ? Sun : choice === "dark" ? Moon : Monitor;
 
-      // Cerca del tope: siempre visible.
-      if (y < 80) {
-        setHidden(false);
-        lastScrollY.current = y;
-        return;
-      }
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      aria-label={`${THEME_LABEL[choice]}. Cambiar a ${THEME_LABEL[next].toLowerCase()}`}
+      title={THEME_LABEL[choice]}
+      onClick={() => {
+        if (next === "system") localStorage.removeItem("theme");
+        else localStorage.setItem("theme", next);
+        applyTheme(next);
+        window.dispatchEvent(new Event("themechange"));
+      }}
+    >
+      <Icon aria-hidden="true" strokeWidth={1.75} />
+    </button>
+  );
+}
 
-      // Umbral pequeño para evitar parpadeo; solo actualizamos el
-      // checkpoint al actuar, así el scroll lento igual acumula.
-      if (y > lastScrollY.current + 4) {
-        setHidden(true);
-        lastScrollY.current = y;
-      } else if (y < lastScrollY.current - 4) {
-        setHidden(false);
-        lastScrollY.current = y;
-      }
-    };
+export default function Navbar() {
+  const [active, setActive] = useState<string | null>(null);
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    for (const { id } of SECTIONS) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+    const hero = document.getElementById("inicio");
+    if (hero) observer.observe(hero);
+    return () => observer.disconnect();
   }, []);
 
   return (
-    <nav className={`site-nav${hidden ? " site-nav--hidden" : ""}`}>
-      <div className="site-nav-inner">
-        <Link href="#inicio" className="brand-mark">
-          <span className="brand-mark-dot" />
-          <span>
-            Tomás Escalante
-            <small>Desarrollador Full Stack</small>
-          </span>
-        </Link>
-
-        <div className="site-nav-links">
-          {NAV_ITEMS.map((item) => (
-            <Link key={item.href} href={item.href}>
-              {item.label}
-            </Link>
-          ))}
+    <header className="site-nav">
+      <nav aria-label="Secciones">
+        {SECTIONS.map((section) => (
           <a
-            href="https://www.linkedin.com/in/tomas-escalante-o/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="nav-link-subtle"
+            key={section.id}
+            href={`#${section.id}`}
+            aria-current={active === section.id ? "true" : undefined}
           >
-            LinkedIn
+            {section.label}
           </a>
-        </div>
-
-        <a
-          href="https://github.com/tomiloki"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="nav-cta"
-        >
-          GitHub
-        </a>
-      </div>
-    </nav>
+        ))}
+        <a href="mailto:tomiescalantte@gmail.com">Contacto</a>
+        <span className="nav-divider" aria-hidden="true" />
+        <ThemeToggle />
+      </nav>
+    </header>
   );
 }

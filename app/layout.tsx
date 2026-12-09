@@ -19,14 +19,17 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+// Fija el tema antes de pintar para evitar un parpadeo al cargar.
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){}})()`;
+
 export const metadata: Metadata = {
   title: "Tomás Escalante — Desarrollador Full Stack",
   description:
-    "Portafolio de Tomás Escalante: desarrollador full-stack con foco en web front y back, integración de APIs y gestión de servidores. Próximo a titularse de Ingeniería en Informática (Duoc UC).",
+    "Portafolio de Tomás Escalante: desarrollador full stack, egresado de Ingeniería en Informática (Duoc UC). Arquitectura, backend, frontend e integraciones entre sistemas.",
   openGraph: {
     title: "Tomás Escalante — Desarrollador Full Stack",
     description:
-      "Desarrollador full-stack: web front y back, integración de APIs, Docker y despliegue. Proyectos con autenticación JWT, Webpay y demos técnicas.",
+      "Desarrollador full stack: arquitectura, backend, frontend e integraciones. Proyectos con Laravel, Django y React.",
     type: "website",
   },
 };
@@ -37,7 +40,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
+    <html lang="es" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className={`${manrope.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
         <Navbar />
         {children}
