@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Images, RotateCw, X } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 export type Shot = { src: string; label: string };
@@ -16,8 +16,14 @@ type Props = {
 
 export function ProjectGallery({ title, shots, width, height }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  // Captura a la que se pidió ir; sirve para que dos clics seguidos avancen dos capturas
+  // aunque el desplazamiento anterior no haya terminado.
+  const targetRef = useRef(0);
+  const settleRef = useRef<number | undefined>(undefined);
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
+  const [rotated, setRotated] = useState(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -44,8 +50,48 @@ export function ProjectGallery({ title, shots, width, height }: Props) {
     });
   }, [active, open]);
 
-  const show = (index: number) => setActive((index + shots.length) % shots.length);
-  const step = (delta: number) => setActive((current) => (current + delta + shots.length) % shots.length);
+  const goTo = (index: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const next = (index + shots.length) % shots.length;
+    targetRef.current = next;
+    setActive(next);
+    track.scrollTo(
+      rotated
+        ? { top: next * track.clientHeight, behavior: "smooth" }
+        : { left: next * track.clientWidth, behavior: "smooth" },
+    );
+  };
+
+  // Girada, la fila pasa a ser vertical en la pantalla (horizontal para quien sostiene el
+  // teléfono de lado); se mantiene la misma captura al cambiar.
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!open || !track) return;
+    const index = targetRef.current;
+    track.scrollTo(
+      rotated ? { top: index * track.clientHeight, left: 0 } : { left: index * track.clientWidth, top: 0 },
+    );
+  }, [rotated, open]);
+
+  const step = (delta: number) => goTo(targetRef.current + delta);
+
+  // Las capturas van en una fila con desplazamiento horizontal: en el celular se pasan
+  // deslizando y el navegador siempre deja una centrada (scroll-snap).
+  const onTrackScroll = () => {
+    const track = trackRef.current;
+    if (!track || !track.clientWidth || !track.clientHeight) return;
+    const index = rotated
+      ? Math.round(track.scrollTop / track.clientHeight)
+      : Math.round(track.scrollLeft / track.clientWidth);
+    setActive(index);
+    window.clearTimeout(settleRef.current);
+    settleRef.current = window.setTimeout(() => {
+      targetRef.current = index;
+    }, 120);
+  };
+
+  const close = () => setOpen(false);
 
   return (
     <>
@@ -53,12 +99,21 @@ export function ProjectGallery({ title, shots, width, height }: Props) {
         type="button"
         className="project-media project-cover"
         onClick={() => {
+          targetRef.current = 0;
           setActive(0);
+          setRotated(false);
           setOpen(true);
         }}
         aria-label={`Ver capturas de ${title}`}
       >
-        <Image src={shots[0].src} alt="" width={width} height={height} sizes="(max-width: 760px) 100vw, 420px" />
+        <Image
+          src={shots[0].src}
+          alt=""
+          width={width}
+          height={height}
+          sizes="(max-width: 760px) 100vw, 420px"
+          quality={90}
+        />
         <span className="project-cover-hint">
           <Images aria-hidden="true" />
           {shots.length} capturas
@@ -69,15 +124,16 @@ export function ProjectGallery({ title, shots, width, height }: Props) {
         ref={dialogRef}
         className="lightbox"
         aria-label={`Capturas de ${title}`}
-        onClose={() => setOpen(false)}
+        onClose={close}
         onClick={(event) => {
-          if (event.target === event.currentTarget || (event.target as HTMLElement).classList.contains("lightbox-stage")) {
-            setOpen(false);
-          }
+          const target = event.target as HTMLElement;
+          if (target === event.currentTarget || target.classList.contains("lightbox-slide")) close();
         }}
         onKeyDown={(event) => {
-          if (event.key === "ArrowRight") step(1);
-          if (event.key === "ArrowLeft") step(-1);
+          if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+            event.preventDefault();
+            step(event.key === "ArrowRight" ? 1 : -1);
+          }
         }}
       >
         <div className="lightbox-bar">
@@ -87,28 +143,49 @@ export function ProjectGallery({ title, shots, width, height }: Props) {
                 key={shot.src}
                 type="button"
                 aria-current={index === active ? "true" : undefined}
-                onClick={() => show(index)}
+                onClick={() => goTo(index)}
               >
                 {shot.label}
               </button>
             ))}
           </nav>
-          <button type="button" className="lightbox-close" onClick={() => setOpen(false)} aria-label="Cerrar">
-            <X aria-hidden="true" />
-          </button>
+          <div className="lightbox-actions">
+            <button
+              type="button"
+              className="lightbox-icon lightbox-rotate"
+              onClick={() => setRotated((value) => !value)}
+              aria-pressed={rotated}
+              aria-label="Girar captura"
+            >
+              <RotateCw aria-hidden="true" />
+            </button>
+            <button type="button" className="lightbox-icon" onClick={close} aria-label="Cerrar">
+              <X aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
-        <div className="lightbox-stage" style={{ "--shot-ratio": width / height } as CSSProperties}>
-          {open ? (
-            <Image
-              key={shots[active].src}
-              src={shots[active].src}
-              alt={`${title}: ${shots[active].label}`}
-              width={width}
-              height={height}
-              sizes="100vw"
-            />
-          ) : null}
+        <div
+          className={`lightbox-stage${rotated ? " is-rotated" : ""}`}
+          style={{ "--shot-ratio": width / height } as CSSProperties}
+        >
+          <div className="lightbox-track" ref={trackRef} onScroll={onTrackScroll}>
+            {open
+              ? shots.map((shot, index) => (
+                  <div className="lightbox-slide" key={shot.src} aria-hidden={index !== active}>
+                    {/* Se sirve el archivo tal cual: al recomprimirlo, el texto de las capturas se ve borroso. */}
+                    <Image
+                      src={shot.src}
+                      alt={`${title}: ${shot.label}`}
+                      width={width}
+                      height={height}
+                      unoptimized
+                      loading={Math.abs(index - active) <= 1 ? "eager" : "lazy"}
+                    />
+                  </div>
+                ))
+              : null}
+          </div>
           <button
             type="button"
             className="lightbox-arrow lightbox-arrow--prev"
