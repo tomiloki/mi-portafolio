@@ -26,17 +26,15 @@ npm run lint      # linting
 ## Arquitectura de estilos — IMPORTANTE
 El proyecto NO usa clases de Tailwind directamente en JSX. Usa clases CSS custom definidas en `globals.css` con CSS variables en `:root`. Seguir ese patrón.
 
+Tema claro por defecto en `:root` y oscuro en `:root[data-theme="dark"]`. El tema lo fija un script en `layout.tsx` antes de pintar (localStorage `theme`: `light`, `dark` o ausente = sistema) y lo cambia el botón del `Navbar`.
+
 ```css
-/* Variables disponibles */
---background: #0c1117    /* navy oscuro */
---surface: #111924       /* superficie */
---surface-strong: #162231
---text: #f4f7fb          /* texto principal */
---muted: #a7b5c7         /* texto secundario */
---line: rgba(167,181,199,0.16) /* bordes sutiles */
---accent: #65d6c3        /* teal */
---accent-strong: #b7ff65 /* verde neón */
---warm: #f0c38f          /* dorado/tan */
+/* Variables principales (cambian según el tema) */
+--background, --surface, --surface-2
+--text, --muted, --muted-soft
+--line, --line-strong
+--accent, --accent-soft, --glow, --shadow
+--page-width: 56rem  /* columna única */
 ```
 
 Fuentes: `var(--font-display)` para títulos, `var(--font-body)` para body.
@@ -49,10 +47,13 @@ mi-portafolio/
 │   ├── layout.tsx                 ← metadata, fuentes, Navbar + Footer
 │   ├── globals.css                ← TODO el CSS custom
 │   └── components/
-│       ├── Navbar.tsx
+│       ├── Navbar.tsx         ← menú flotante, sección activa y cambio de tema
 │       ├── Footer.tsx
-│       ├── ProjectSpotlight.tsx   ← componente activo
-│       └── ProjectCard.tsx        ← LEGACY, no usar, eliminar
+│       ├── AnimatedSection.tsx ← entrada con Framer Motion
+│       ├── SectionTitle.tsx   ← título de sección con ícono
+│       ├── ProjectItem.tsx    ← proyecto con portada de capturas o solo texto
+│       ├── ProjectGallery.tsx ← portada y visor de capturas (dialog con pastillas y flechas)
+│       └── TechBadge.tsx      ← etiquetas de tecnologías con logo (react-icons/si)
 ```
 
 ## Reglas de desarrollo
@@ -60,7 +61,6 @@ mi-portafolio/
 ### Código
 - Nuevos estilos: siempre en `globals.css` como clase custom, no inline Tailwind
 - Nuevos componentes: solo si se reusan en 2+ lugares
-- `ProjectCard.tsx` está marcado para eliminar (no se usa)
 - Framer Motion: usar `motion.*` para animaciones de entrada, `useInView` para scroll triggers
 - Antes de cerrar cambios de copy o documentación, correr desde `mi-portafolio/`: `npm run check:text`
 
