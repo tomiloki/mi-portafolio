@@ -3,7 +3,7 @@
 ## Contexto
 Sitio personal de Tomás Escalante Orellana. Desarrollador Full Stack en LeveraWeb, próximo a titularse de Ingeniería en Informática (Duoc UC). El portafolio existe para demostrar capacidad técnica real a reclutadores y oportunidades técnicas. La fuente de verdad de la narrativa es `cv/CV_Tomas_Escalante.md`.
 
-> Nota (jul 2026): Livio murió (llegó a MVP, no a producción). El framing viejo "CTO de Livio primero" quedó OBSOLETO. Hoy la experiencia principal es LeveraWeb; Livio es un proyecto propio pasado.
+> Nota (dic 2026): Livio volvió a estar en desarrollo (Node.js, Express, PostgreSQL y panel en Next.js; app del chofer en React Native). El framing viejo "CTO de Livio primero" sigue OBSOLETO. La experiencia principal es LeveraWeb; Livio es un proyecto propio en desarrollo.
 
 El proyecto Next.js está en `mi-portafolio/`. Todos los comandos de desarrollo se ejecutan desde ahí.
 
@@ -65,7 +65,7 @@ mi-portafolio/
 - Antes de cerrar cambios de copy o documentación, correr desde `mi-portafolio/`: `npm run check:text`
 
 ### Contenido — reglas estrictas
-- **Framing:** Tomás es Desarrollador Full Stack. Experiencia principal = LeveraWeb (actual). Livio = proyecto propio pasado que llegó a MVP. Alinear SIEMPRE al CV. Nunca inflar.
+- **Framing:** Tomás es Desarrollador Full Stack. Experiencia principal = LeveraWeb (actual). Livio = proyecto propio en desarrollo. Alinear SIEMPRE al CV. Nunca inflar.
 - **Hidrovolt:** ELIMINADO. No mencionar, no incluir.
 - **Tono:** Casual y seguro. Sin "busco oportunidades", "disponible para", "demos defendibles", "marca pensada para empleo", "Propuesta de valor", "Posicionamiento".
 - **Cambios de texto visible:** antes de editar copy de la página, proponer qué se saca y qué se agrega; el usuario decide.
