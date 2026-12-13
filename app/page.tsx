@@ -46,6 +46,14 @@ const ACE_SHOTS = [
   { src: "/projects/ace/7-monitoreo.jpg", label: "Monitoreo" },
 ];
 
+const LIVIO_SHOTS = [
+  { src: "/projects/livio/1-monitoreo.jpg", label: "Monitoreo" },
+  { src: "/projects/livio/2-ruta-en-curso.jpg", label: "Ruta en curso" },
+  { src: "/projects/livio/3-rutas.jpg", label: "Rutas del día" },
+  { src: "/projects/livio/4-armado-de-ruta.jpg", label: "Armado de ruta" },
+  { src: "/projects/livio/5-pedidos.jpg", label: "Pedidos" },
+];
+
 const ATRASOS_SHOTS = [
   { src: "/projects/atrasos/1-atrasos.png", label: "Atrasos" },
   { src: "/projects/atrasos/2-dia.png", label: "Por día" },
@@ -164,12 +172,13 @@ export default function Home() {
 
             <ProjectItem
               title="Livio — SaaS logístico B2B"
-              tags={["Proyecto propio", "2025"]}
-              stack={["Laravel", "PostgreSQL", "Next.js", "React Native"]}
-              description="Software para pymes de reparto que hoy operan con WhatsApp, Excel y llamadas. Validé el problema con empresas del rubro y llevé el producto hasta el MVP, que no salió a producción."
+              tags={["Proyecto propio", "En desarrollo"]}
+              gallery={{ shots: LIVIO_SHOTS, width: 1536, height: 864 }}
+              stack={["Node.js", "Express", "PostgreSQL", "Next.js", "React Native"]}
+              description="Software para pymes de reparto que hoy operan con WhatsApp, Excel y llamadas. Validé el problema con empresas del rubro y hoy estoy desarrollando el producto."
               highlights={[
                 "Diseño del flujo del día: pedido por WhatsApp, asignación del operador, entrega con foto, firma y GPS, y cierre de jornada.",
-                "Arquitectura multi-tenant en Laravel y PostgreSQL, con roles por empresa y registros de entrega que no se pueden modificar.",
+                "Arquitectura multi-tenant en Node.js y PostgreSQL, con roles por empresa y registros de entrega que no se pueden modificar.",
               ]}
             />
           </div>

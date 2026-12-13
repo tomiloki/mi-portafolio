@@ -8,7 +8,7 @@ Sitio personal de Tomás Escalante, desarrollador full stack egresado de Ingenie
   - **AutoParts:** e-commerce de repuestos B2C y B2B con Webpay y panel admin. [Demo](https://autoparts-web-eight.vercel.app) · [Repo](https://github.com/tomiloki/AutoParts)
   - **ACE:** cartelería digital para un cliente real, proyecto de título (repo privado).
   - **Predicción de atrasos en última milla:** machine learning con CRISP-DM. [Repo](https://github.com/tomiloki/last-mile-delay-prediction)
-  - **Livio:** SaaS logístico B2B propio, etapa MVP.
+  - **Livio:** SaaS logístico B2B propio, en desarrollo.
 
 ## Stack
 Next.js 16, React 19, TypeScript, Tailwind CSS v4 (clases custom en `app/globals.css`) y Framer Motion.
